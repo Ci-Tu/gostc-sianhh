@@ -21,6 +21,7 @@ import moment from "moment/moment.js";
 import {apiNormalGostObsClientMonth} from "../../../api/normal/gost_obs.js";
 import Obs from "../../../components/Obs.vue";
 import {localStore} from "../../../store/local.js";
+import {isUiHidden} from "../../../custom/menu.js"; // [CUSTOM-WEBUI]
 
 const state = ref({
   table: {
@@ -30,6 +31,7 @@ const state = ref({
       size: 12,
       account: '',
       admin: 0,
+      name: '', // [CUSTOM-WEBUI] 名称搜索
     },
     list: [],
     total: 0,
@@ -240,7 +242,7 @@ const generateCmdString = () => {
 
 <template>
   <div>
-    <AppCard :show-border="false">
+    <AppCard :show-border="false" v-if="!isUiHidden('el:clientCmdTip')"> <!-- [CUSTOM-WEBUI] -->
       <n-alert type="info">
         客户端运行命令：
         <div>{{ generateCmdString() }}</div>
@@ -248,7 +250,7 @@ const generateCmdString = () => {
       </n-alert>
     </AppCard>
 
-    <AppCard :show-border="false">
+    <AppCard :show-border="false" v-if="!isUiHidden('el:clientVersionTip')"> <!-- [CUSTOM-WEBUI] -->
       <n-alert type="info">
         客户端最新版本：{{ appStore().siteConfig.version }}
       </n-alert>
@@ -256,6 +258,9 @@ const generateCmdString = () => {
 
     <AppCard :show-border="false">
       <n-space>
+        <!-- [CUSTOM-WEBUI] 名称搜索框 -->
+        <n-input v-model:value="state.table.search.name" placeholder="客户端名称" clearable
+                 style="width: 220px" @keyup.enter="searchTable" @clear="() => {state.table.search.name = '';searchTable()}"/>
         <n-button type="info" :focusable="false" @click="refreshTable">
           刷新
         </n-button>

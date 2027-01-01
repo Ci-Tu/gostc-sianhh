@@ -11,6 +11,7 @@ import (
 
 type PageReq struct {
 	bean.PageParam
+	Name string `json:"name"` // [CUSTOM-WEBUI] 按名称搜索
 }
 
 type Item struct {
@@ -27,7 +28,12 @@ type Item struct {
 
 func (service *service) Page(claims jwt.Claims, req PageReq) (list []Item, total int64) {
 	db, _, _ := repository.Get("")
-	clients, total, _ := db.GostClient.Where(db.GostClient.UserCode.Eq(claims.Code)).Order(db.GostClient.Id.Desc()).FindByPage(req.GetOffset(), req.GetLimit())
+	// [CUSTOM-WEBUI] 增加名称模糊搜索
+	clientQuery := db.GostClient.Where(db.GostClient.UserCode.Eq(claims.Code))
+	if req.Name != "" {
+		clientQuery = clientQuery.Where(db.GostClient.Name.Like("%" + req.Name + "%"))
+	}
+	clients, total, _ := clientQuery.Order(db.GostClient.Id.Desc()).FindByPage(req.GetOffset(), req.GetLimit())
 	for _, client := range clients {
 		obsInfo := cache2.GetClientObsDateRange(cache2.MONTH_DATEONLY_LIST, client.Code)
 		list = append(list, Item{

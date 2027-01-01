@@ -10,6 +10,7 @@ import {configText, limiterText} from "../gost_client_host/index.js";
 import AppCard from "../../../layout/components/AppCard.vue";
 import {NSpace} from "naive-ui";
 import Online from "../../../icon/online.vue";
+import ForwardCreateExpire from "../../../custom/components/ForwardCreateExpire.vue"; // [CUSTOM-WEBUI]
 
 
 const state = ref({
@@ -22,7 +23,7 @@ const state = ref({
     clientCode: '',
     name: '',
     port: '',
-    targetIp: '',
+    targetIp: '127.0.0.1', // [CUSTOM-WEBUI] 默认真实填入 127.0.0.1
     targetPort: '',
     proxyProtocol: 0,
     useEncryption: 1,
@@ -45,12 +46,14 @@ const state = ref({
 })
 
 const createRef = ref()
+const expireRef = ref() // [CUSTOM-WEBUI]
 const createFunc = () => {
   createRef.value.validate(async valid => {
     if (!valid) {
       try {
         state.value.loading = true
         await apiNormalGostClientForwardCreate(state.value.data)
+        await expireRef.value?.applyAfterCreate(state.value.data) // [CUSTOM-WEBUI] 自定义到期时间
         back()
       } finally {
         state.value.loading = false
@@ -229,6 +232,9 @@ onBeforeMount(() => {
             <span>{{ limiterText(state.config.limiter) }}</span>
           </n-space>
         </n-space>
+
+        <!-- [CUSTOM-WEBUI] 自定义到期时间 -->
+        <ForwardCreateExpire ref="expireRef" :config="state.config"/>
 
         <n-h4 style="font-weight: bold">选择客户端：</n-h4>
         <n-alert v-if="state.clients.length===0" type="warning">没有客户端，请先新增一个客户端</n-alert>

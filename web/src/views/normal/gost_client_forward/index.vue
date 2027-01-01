@@ -28,6 +28,9 @@ import moment from "moment";
 import Obs from "../../../components/Obs.vue";
 import {localStore} from "../../../store/local.js";
 import {apiNormalGostClientList} from "../../../api/normal/gost_client.js";
+import ForwardExpireButton from "../../../custom/components/ForwardExpireButton.vue"; // [CUSTOM-WEBUI]
+import {CHARGING_TYPE_OPTIONS, useForwardNodeOptions} from "../../../custom/forward_filters.js"; // [CUSTOM-WEBUI]
+import {isUiHidden} from "../../../custom/menu.js"; // [CUSTOM-WEBUI]
 
 const state = ref({
   table: {
@@ -109,6 +112,8 @@ const state = ref({
 const refreshTable = () => {
   pageFunc()
 }
+
+const forwardNodes = useForwardNodeOptions() // [CUSTOM-WEBUI]
 
 const searchTable = () => {
   state.value.table.search.page = 1
@@ -365,7 +370,7 @@ const operatorRenderLabel = (option) => {
 
 <template>
   <div>
-    <AppCard :show-border="false">
+    <AppCard :show-border="false" v-if="!isUiHidden('el:forwardDeleteTip')"> <!-- [CUSTOM-WEBUI] -->
       <n-alert type="info">
         请注意，删除隧道不会退还积分
       </n-alert>
@@ -374,9 +379,10 @@ const operatorRenderLabel = (option) => {
     <SearchCard :show-border="false" space>
       <SearchItem
           type="input"
-          :label-width="70"
+          :label-width="100"
           clearable
-          label="名称"
+          label="名称/客户端"
+          placeholder="转发名称或客户端名称"
           @onChange="value => state.table.search.name=value"
       ></SearchItem>
       <SearchItem
@@ -388,6 +394,25 @@ const operatorRenderLabel = (option) => {
           :optionsKeyValue="{key: 'code',value: 'name'}"
           @onChange="value => state.table.search.clientCode=value"
           clearable
+      ></SearchItem>
+      <!-- [CUSTOM-WEBUI] 按节点 / 套餐类型筛选 -->
+      <SearchItem
+          type="select"
+          :label-width="70"
+          label="节点"
+          :default="null"
+          :options="forwardNodes"
+          :optionsKeyValue="{key: 'code',value: 'name'}"
+          @onChange="value => state.table.search.nodeCode=value"
+          clearable
+      ></SearchItem>
+      <SearchItem
+          type="select"
+          :label-width="70"
+          label="套餐"
+          :default="0"
+          :options="CHARGING_TYPE_OPTIONS"
+          @onChange="value => state.table.search.chargingType=value"
       ></SearchItem>
       <SearchItem
           type="select"
@@ -478,6 +503,7 @@ const operatorRenderLabel = (option) => {
                 确认续费吗？
               </n-popconfirm>
 
+              <ForwardExpireButton :row="row" @saved="refreshTable"/> <!-- [CUSTOM-WEBUI] -->
               <n-button size="tiny" :focusable="false" quaternary type="success" @click="openUpdate(row)">
                 编辑
               </n-button>

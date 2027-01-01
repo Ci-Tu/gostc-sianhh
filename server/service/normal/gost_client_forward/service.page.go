@@ -13,9 +13,11 @@ import (
 
 type PageReq struct {
 	bean.PageParam
-	Name       string `json:"name"`
-	Enable     int    `json:"enable"`
-	ClientCode string `json:"clientCode"`
+	Name         string `json:"name"`
+	Enable       int    `json:"enable"`
+	ClientCode   string `json:"clientCode"`
+	NodeCode     string `json:"nodeCode"`     // [CUSTOM-WEBUI] 按节点筛选
+	ChargingType int    `json:"chargingType"` // [CUSTOM-WEBUI] 按套餐计费类型筛选
 }
 
 type Item struct {
@@ -81,7 +83,23 @@ func (service *service) Page(claims jwt.Claims, req PageReq) (list []Item, total
 		db.GostClientForward.UserCode.Eq(claims.Code),
 	}
 	if req.Name != "" {
-		where = append(where, db.GostClientForward.Name.Like("%"+req.Name+"%"))
+		// [CUSTOM-WEBUI] 名称搜索同时匹配「转发名称」或「客户端名称」
+		nameCond := db.GostClientForward.Where(db.GostClientForward.Name.Like("%" + req.Name + "%"))
+		var clientCodes []string
+		_ = db.GostClient.Where(
+			db.GostClient.UserCode.Eq(claims.Code),
+			db.GostClient.Name.Like("%"+req.Name+"%"),
+		).Pluck(db.GostClient.Code, &clientCodes)
+		if len(clientCodes) > 0 {
+			nameCond = nameCond.Or(db.GostClientForward.ClientCode.In(clientCodes...))
+		}
+		where = append(where, nameCond)
+	}
+	if req.NodeCode != "" { // [CUSTOM-WEBUI]
+		where = append(where, db.GostClientForward.NodeCode.Eq(req.NodeCode))
+	}
+	if req.ChargingType > 0 { // [CUSTOM-WEBUI]
+		where = append(where, db.GostClientForward.ChargingType.Eq(req.ChargingType))
 	}
 	if req.Enable > 0 {
 		where = append(where, db.GostClientForward.Enable.Eq(req.Enable))

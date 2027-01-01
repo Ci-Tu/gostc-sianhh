@@ -1,3 +1,4 @@
+import {ref} from "vue";
 import {adminRouters} from "../router/routers/admin.js";
 import {normalRouters} from "../router/routers/normal.js";
 import {appStore} from "../store/app.js";
@@ -91,6 +92,20 @@ export function getMenuCatalog() {
 
 let hiddenMenusState = []
 
+// 页面元素开关（非菜单），key 统一用 el: 前缀，和菜单名一起存在 hiddenMenus 里
+export const PAGE_ELEMENTS = [
+    {name: 'el:clientCmdTip', title: '客户端页 · 运行命令提示'},
+    {name: 'el:clientVersionTip', title: '客户端页 · 最新版本提示'},
+    {name: 'el:forwardDeleteTip', title: '端口转发页 · 删除不退积分提示'},
+]
+
+// 响应式的隐藏集合，页面元素用 isUiHidden() 读取
+const hiddenSetRef = ref(new Set())
+
+export function isUiHidden(name) {
+    return hiddenSetRef.value.has(name)
+}
+
 export function getHiddenMenus() {
     return [...hiddenMenusState]
 }
@@ -98,6 +113,7 @@ export function getHiddenMenus() {
 export function applyHiddenMenus(names) {
     const hidden = new Set((names || []).filter(n => !PROTECTED_MENUS.has(n)))
     hiddenMenusState = [...hidden]
+    hiddenSetRef.value = hidden
     walk([...normalRouters, ...adminRouters], route => {
         if (!route.meta || !route.name) return
         if (route.meta._origHidden === undefined) {
