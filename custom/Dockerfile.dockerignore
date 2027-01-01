@@ -1,0 +1,13 @@
+# [CUSTOM-WEBUI] 仅作用于 custom/Dockerfile，避免将本地依赖与数据目录传入构建上下文
+.git
+data
+data.bak-*
+custom/.runtime
+web/node_modules
+web/dist
+web/dist.zip
+server/data
+server/dist
+client
+proxy
+images

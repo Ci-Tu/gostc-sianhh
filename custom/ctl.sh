@@ -43,8 +43,22 @@ case "${cmd}" in
         docker compose -f "${COMPOSE_PROD}" build
         echo "[ctl] Production image built: gostc-admin:custom"
         ;;
+    push-amd64)
+        IMAGE="${IMAGE:-citux2/gostc-admin}"
+        TAG="${TAG:-2.0.11-custom}"
+        BUILDER="${BUILDER:-revweb-builder}"
+        echo "[ctl] Building and pushing linux/amd64 -> ${IMAGE}:${TAG}, ${IMAGE}:latest"
+        docker buildx build \
+            --builder "${BUILDER}" \
+            --platform linux/amd64 \
+            -f "${ROOT_DIR}/custom/Dockerfile" \
+            -t "${IMAGE}:${TAG}" \
+            -t "${IMAGE}:latest" \
+            --push \
+            "${ROOT_DIR}"
+        ;;
     *)
-        echo "Usage: $0 {up|reload-backend|down|logs|status|build-prod}"
+        echo "Usage: $0 {up|reload-backend|down|logs|status|build-prod|push-amd64}"
         exit 1
         ;;
 esac
