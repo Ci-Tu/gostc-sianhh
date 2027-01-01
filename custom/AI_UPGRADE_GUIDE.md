@@ -15,9 +15,14 @@
 | --- | --- | --- |
 | 构建与容器编排 | `custom/docker-compose.dev.yml`<br>`custom/docker-compose.prod.yml`<br>`custom/Dockerfile`<br>`custom/vite.dev.config.mjs`<br>`custom/dev-entrypoint.sh`<br>`custom/ctl.sh` | **无**（零修改 `Dockerfile`、`docker-compose.yml`、`web/vite.config.js`） |
 | Go 后端扩展 | `server/custom/`（自定义接口、服务、中间件）<br>`server/router/zz_custom.go`（同包 `init()` 包装 `bootstrap.Route`） | **无**（零修改 `server/router/router.go`） |
-| Vue 前端扩展 | `web/src/custom/index.js`（统一扩展入口）<br>`web/src/custom/theme.js`（Naive UI 主题覆盖）<br>`web/src/custom/custom.css`（全局样式覆盖）<br>`web/src/custom/views/`（按需新增或通过 `router.addRoute` 同名替换视图） | `web/src/main.js`（仅 2 行注入 `setupCustomWebUI`） |
+| Vue 前端扩展 | `web/src/custom/index.js`（统一扩展入口）<br>`web/src/custom/theme.js`（Naive UI 主题覆盖）<br>`web/src/custom/custom.css`（全局样式覆盖）<br>`web/src/custom/menu.js`（界面配置：注册路由 + 菜单显隐）<br>`web/src/custom/api.js`（自定义接口）<br>`web/src/custom/views/`（自定义页面） | `web/src/main.js`（custom 入口必须是**第一行 import**，并在 mount 前调用 `setupCustomWebUI`） |
 
 > **后续迭代规范**：每当必须直接修改某个上游 `.vue` 或 `.go` 文件时，请在修改处添加 `[CUSTOM-WEBUI]` 注释，并将该文件路径与改动意图补充登记到上表。
+
+### 已交付功能与上游依赖点
+| 功能 | 实现 | 依赖的上游约定（升级时需核对） |
+| --- | --- | --- |
+| 系统配置 → 界面配置（菜单显隐开关） | 后端 `server/custom/ui_config.go`：`POST /api/v1/public/custom/ui/query`、`POST /api/v1/admin/custom/ui/save`（管理员），存 `SystemConfig` 表 `kind=CustomUiConfig, key=hiddenMenus`（JSON 数组，元素为路由 name）。前端 `web/src/custom/menu.js` + `views/system_config_ui/index.vue` | ① `router/routers/admin.js` 中存在 `Admin > AdminSystemConfig` 路由；② `utils/routerToMenu.js` 以 `meta.hidden === 1` 隐藏菜单；③ `Menu.vue`/`SideMenu.vue` 的菜单 computed 依赖 `appStore().siteConfig`；④ `router/index.js` 在模块加载时收集管理员路由名（所以 custom 必须最先 import） |
 
 ## 3. 日常联调与生产打包命令
 - **启动单端口实时热调容器（默认端口 `8088`）**：

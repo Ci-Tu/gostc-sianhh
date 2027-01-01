@@ -23,4 +23,6 @@ func RegisterRoutes(engine *gin.Engine) {
 			},
 		})
 	})
+
+	registerUiConfigRoutes(engine)
 }

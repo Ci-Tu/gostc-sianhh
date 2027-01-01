@@ -1,3 +1,4 @@
+import {setupCustomWebUI} from "./custom/index.js"; // [CUSTOM-WEBUI] 必须放在第一行：需在 router 初始化前注册自定义路由
 import {createApp} from 'vue'
 import './style.css'
 import App from './App.vue'
@@ -6,7 +7,6 @@ import piniaPluginPersistence from 'pinia-plugin-persistedstate'
 import router from "./router/index.js";
 import naive from 'naive-ui'
 import {setupStore} from "./store/index.js";
-import {setupCustomWebUI} from "./custom/index.js"; // [CUSTOM-WEBUI]
 const pinia = createPinia()
 pinia.use(piniaPluginPersistence)
 
