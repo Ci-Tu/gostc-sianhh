@@ -12,6 +12,10 @@ const props = defineProps({
     default: false,
     type: Boolean,
   },
+  height: { // [CUSTOM-WEBUI] 可选图表高度，不传时保持 Highcharts 默认 400px
+    default: null,
+    type: Number,
+  },
   data: {
     required: false,
     type: Array,
@@ -56,7 +60,8 @@ onUpdated(() => {
         color: "white"
       },
       borderWidth: 0,
-      backgroundColor: "#00000000"
+      backgroundColor: "#00000000",
+      height: props.height || null, // [CUSTOM-WEBUI]
     },
     accessibility: {
       enabled: false,

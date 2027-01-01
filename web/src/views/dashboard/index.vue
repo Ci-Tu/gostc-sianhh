@@ -32,7 +32,7 @@ import {
 } from "../../api/normal/dashboard.js";
 import Online from "../../icon/online.vue";
 import DatePicker from "../../components/DatePicker.vue";
-import {isUiHidden} from "../../custom/menu.js"; // [CUSTOM-WEBUI]
+import {isFeatureHidden, isUiHidden} from "../../custom/menu.js"; // [CUSTOM-WEBUI]
 
 const vResize = resizeDirective
 
@@ -97,6 +97,8 @@ const cardStyleComputed = computed(() => {
     borderRadius: 'var(--border-radius)',
     borderWidth: '1px',
     borderStyle: 'solid',
+    height: '100%', // [CUSTOM-WEBUI] 同一行卡片等高
+    boxSizing: 'border-box',
     // border: '1px solid ' + (localStore().darkTheme ? 'rgba(255, 255, 255, 0.09)' : 'rgb(239, 239, 245)')
   }
 })
@@ -454,22 +456,22 @@ const userInfoResize = (arg) => {
               </div>
               <p></p>
               <n-grid :cols="2">
-                <n-grid-item>
+                <n-grid-item v-if="!isFeatureHidden('NormalGostClient')"> <!-- [CUSTOM-WEBUI] -->
                   <n-thing title="客户端">{{ state.gost.client }}</n-thing>
                 </n-grid-item>
-                <n-grid-item>
+                <n-grid-item v-if="!isFeatureHidden('NormalGostClientHost', 'funcWeb')"> <!-- [CUSTOM-WEBUI] -->
                   <n-thing title="域名解析">{{ state.gost.host }}</n-thing>
                 </n-grid-item>
-                <n-grid-item>
+                <n-grid-item v-if="!isFeatureHidden('NormalGostClientForward', 'funcForward')"> <!-- [CUSTOM-WEBUI] -->
                   <n-thing title="端口转发">{{ state.gost.forward }}</n-thing>
                 </n-grid-item>
-                <n-grid-item>
+                <n-grid-item v-if="!isFeatureHidden('NormalGostClientTunnel', 'funcTunnel')"> <!-- [CUSTOM-WEBUI] -->
                   <n-thing title="私有隧道">{{ state.gost.tunnel }}</n-thing>
                 </n-grid-item>
-                <n-grid-item>
+                <n-grid-item v-if="!isFeatureHidden('NormalGostClientProxy', 'funcProxy')"> <!-- [CUSTOM-WEBUI] -->
                   <n-thing title="代理隧道">{{ state.gost.proxy }}</n-thing>
                 </n-grid-item>
-                <n-grid-item>
+                <n-grid-item v-if="!isFeatureHidden('NormalGostClientP2P', 'funcP2P')"> <!-- [CUSTOM-WEBUI] -->
                   <n-thing title="P2P隧道">{{ state.gost.p2p }}</n-thing>
                 </n-grid-item>
                 <n-grid-item>
@@ -537,7 +539,7 @@ const userInfoResize = (arg) => {
                               @on-after="args => clientObsDateFunc(args)"></DatePicker>
                 </n-space>
               </template>
-              <n-scrollbar style="height: 300px">
+              <n-scrollbar style="max-height: 300px" class="dash-rank"> <!-- [CUSTOM-WEBUI] 数据少时不留空白 -->
                 <n-list v-if="state.clientObsDate?.length">
                   <n-list-item v-for="(obs,index) in state.clientObsDate">
                     <div style="display: flex;justify-content: space-between;align-items: center">
@@ -560,7 +562,7 @@ const userInfoResize = (arg) => {
           </n-el>
         </n-grid-item>
 
-        <n-grid-item v-if="!isUiHidden('el:dashHostRank')"> <!-- [CUSTOM-WEBUI] -->
+        <n-grid-item v-if="!isUiHidden('el:dashHostRank') && !isFeatureHidden('NormalGostClientHost', 'funcWeb')"> <!-- [CUSTOM-WEBUI] -->
           <n-el tag="div" :style="cardStyleComputed">
             <n-card size="small" :content-style="{padding:'6px 16px !important'}">
               <template #header>
@@ -570,7 +572,7 @@ const userInfoResize = (arg) => {
                               @on-after="args => clientHostObsDateFunc(args)"></DatePicker>
                 </n-space>
               </template>
-              <n-scrollbar style="height: 300px">
+              <n-scrollbar style="max-height: 300px" class="dash-rank"> <!-- [CUSTOM-WEBUI] 数据少时不留空白 -->
                 <n-list v-if="state.clientHostObsDate?.length">
                   <n-list-item v-for="(obs,index) in state.clientHostObsDate">
                     <div style="display: flex;justify-content: space-between;align-items: center">
@@ -592,7 +594,7 @@ const userInfoResize = (arg) => {
           </n-el>
         </n-grid-item>
 
-        <n-grid-item>
+        <n-grid-item v-if="!isFeatureHidden('NormalGostClientForward', 'funcForward')"> <!-- [CUSTOM-WEBUI] -->
           <n-el tag="div" :style="cardStyleComputed">
             <n-card size="small" :content-style="{padding:'6px 16px !important'}">
               <template #header>
@@ -602,7 +604,7 @@ const userInfoResize = (arg) => {
                               @on-after="args => clientForwardObsDateFunc(args)"></DatePicker>
                 </n-space>
               </template>
-              <n-scrollbar style="height: 300px">
+              <n-scrollbar style="max-height: 300px" class="dash-rank"> <!-- [CUSTOM-WEBUI] 数据少时不留空白 -->
                 <n-list v-if="state.clientForwardObsDate?.length">
                   <n-list-item v-for="(obs,index) in state.clientForwardObsDate">
                     <div style="display: flex;justify-content: space-between;align-items: center">
@@ -624,7 +626,7 @@ const userInfoResize = (arg) => {
           </n-el>
         </n-grid-item>
 
-        <n-grid-item v-if="!isUiHidden('el:dashTunnelRank')"> <!-- [CUSTOM-WEBUI] -->
+        <n-grid-item v-if="!isUiHidden('el:dashTunnelRank') && !isFeatureHidden('NormalGostClientTunnel', 'funcTunnel')"> <!-- [CUSTOM-WEBUI] -->
           <n-el tag="div" :style="cardStyleComputed">
             <n-card size="small" :content-style="{padding:'6px 16px !important'}">
               <template #header>
@@ -634,7 +636,7 @@ const userInfoResize = (arg) => {
                               @on-after="args => clientTunnelObsDateFunc(args)"></DatePicker>
                 </n-space>
               </template>
-              <n-scrollbar style="height: 300px">
+              <n-scrollbar style="max-height: 300px" class="dash-rank"> <!-- [CUSTOM-WEBUI] 数据少时不留空白 -->
                 <n-list v-if="state.clientTunnelObsDate?.length">
                   <n-list-item v-for="(obs,index) in state.clientTunnelObsDate">
                     <div style="display: flex;justify-content: space-between;align-items: center">
@@ -667,6 +669,7 @@ const userInfoResize = (arg) => {
                 </n-radio-group>
               </n-space>
               <Obs :data="state.obsData" :loading="state.obsLoading" :dark="localStore().darkTheme"
+                   :height="isUiHidden('el:dashNotice') && heightSync ? Math.max(220, heightSync - 45) : null"
                    style="width: 100%"></Obs>
             </AppCard>
           </n-el>

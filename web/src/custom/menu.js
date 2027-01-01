@@ -109,6 +109,23 @@ export function isUiHidden(name) {
     return hiddenSetRef.value.has(name)
 }
 
+/**
+ * 某个功能在界面上是否应隐藏：菜单被「界面配置」隐藏，或功能开关已关闭。
+ * 用于仪表盘统计 / 排行等跟随菜单一起隐藏。
+ */
+export function isFeatureHidden(routeName, funcKey) {
+    if (routeName && hiddenSetRef.value.has(routeName)) return true
+    if (funcKey) {
+        try {
+            const v = appStore().siteConfig?.[funcKey]
+            if (v !== undefined && v !== '1') return true
+        } catch (e) {
+            // pinia 未就绪时按不隐藏处理
+        }
+    }
+    return false
+}
+
 export function getHiddenMenus() {
     return [...hiddenMenusState]
 }
