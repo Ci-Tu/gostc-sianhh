@@ -28,7 +28,7 @@ const state = ref({
     searchLoading: false,
     search: {
       page: 1,
-      size: 12,
+      size: 24, // [CUSTOM-WEBUI] 宽屏 6 列时默认 4 满行
       account: '',
       admin: 0,
       name: '', // [CUSTOM-WEBUI] 名称搜索
@@ -275,7 +275,7 @@ const generateCmdString = () => {
 
     <AppCard :show-border="false" :loading="state.table.searchLoading">
       <Empty v-if="state.table.list.length===0" border description="暂无客户端"></Empty>
-      <n-grid v-else x-gap="12" y-gap="12" cols="1 520:2 900:3 1400:4">
+      <n-grid v-else x-gap="12" y-gap="12" cols="1 520:2 800:3 1080:4 1340:5 1600:6"> <!-- [CUSTOM-WEBUI] 按容器宽度自适应，最高 6 列 -->
         <n-grid-item v-for="row in state.table.list">
           <n-el class="client-item" tag="div" :style="{
                 border: '1px solid var(--border-color)',
@@ -338,10 +338,13 @@ const generateCmdString = () => {
           :page-size="state.table.search.size"
           :page="state.table.search.page"
           :item-count="state.table.total"
-          :simple="true"
+          show-size-picker
+          :page-sizes="[12, 18, 24, 36, 48]"
           :on-update-page="(val) => {state.table.search.page = val;refreshTable()}"
-          :on-update-page-size="(val) => {state.table.search.size = val;refreshTable()}"
-      />
+          :on-update-page-size="(val) => {state.table.search.size = val;state.table.search.page = 1;refreshTable()}"
+      > <!-- [CUSTOM-WEBUI] -->
+        <template #prefix="{itemCount}">共 {{ itemCount }} 条</template>
+      </n-pagination>
     </AppCard>
 
 

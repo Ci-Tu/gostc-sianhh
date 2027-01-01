@@ -1,1 +1,10 @@
 /* [CUSTOM-WEBUI] 全局自定义样式覆盖层（在原 style.css 之后加载，避免直接大改上游样式文件） */
+
+/* [CUSTOM-WEBUI] 宽屏 6 列卡片底部操作按钮紧凑单行排列，避免「删除」换行 */
+.client-item > .n-space {
+    gap: 4px 6px !important;
+    margin-top: 6px;
+}
+.client-item > .n-space .n-button {
+    padding: 0 4px !important;
+}

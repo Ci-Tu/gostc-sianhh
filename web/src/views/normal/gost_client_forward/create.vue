@@ -1,6 +1,6 @@
 <script setup>
 import router from "../../../router/index.js";
-import {onBeforeMount, ref, watch} from "vue";
+import {computed, onBeforeMount, ref, watch} from "vue"; // [CUSTOM-WEBUI]
 import {apiNormalGostClientForwardCreate} from "../../../api/normal/gost_client_forward.js";
 import {regexpRule, requiredRule} from "../../../utils/formDataRule.js";
 import {regexpLocalIp, regexpPort} from "../../../utils/regexp.js";
@@ -47,6 +47,12 @@ const state = ref({
 
 const createRef = ref()
 const expireRef = ref() // [CUSTOM-WEBUI]
+const clientKeyword = ref('') // [CUSTOM-WEBUI] 选择客户端实时搜索
+const filteredClients = computed(() => {
+  const kw = clientKeyword.value.trim().toLowerCase()
+  if (!kw) return state.value.clients
+  return state.value.clients.filter(c => (c.name || '').toLowerCase().includes(kw))
+})
 const createFunc = () => {
   createRef.value.validate(async valid => {
     if (!valid) {
@@ -236,12 +242,27 @@ onBeforeMount(() => {
         <!-- [CUSTOM-WEBUI] 自定义到期时间 -->
         <ForwardCreateExpire ref="expireRef" :config="state.config"/>
 
-        <n-h4 style="font-weight: bold">选择客户端：</n-h4>
+        <!-- [CUSTOM-WEBUI] 选择客户端旁增加搜索框，宽屏最多 6 列 -->
+        <n-space align="center" :size="12" style="margin: 18px 0 10px">
+          <n-h4 style="font-weight: bold; margin: 0">选择客户端：</n-h4>
+          <n-input
+              v-if="state.clients.length > 0"
+              v-model:value="clientKeyword"
+              placeholder="搜索客户端名称"
+              clearable
+              size="small"
+              style="width: 240px"
+          />
+          <n-text v-if="clientKeyword.trim()" depth="3" style="font-size: 12px">
+            匹配 {{ filteredClients.length }} / {{ state.clients.length }}
+          </n-text>
+        </n-space>
         <n-alert v-if="state.clients.length===0" type="warning">没有客户端，请先新增一个客户端</n-alert>
+        <n-alert v-else-if="filteredClients.length===0" type="default">未找到名称包含「{{ clientKeyword.trim() }}」的客户端</n-alert>
         <n-radio-group v-else v-model:value="state.data.clientCode"
                        style="width: 100%">
-          <n-grid x-gap="12" y-gap="12" cols="550:2 800:3 1400:4 1">
-            <n-grid-item v-for="client in state.clients">
+          <n-grid x-gap="12" y-gap="12" cols="1 480:2 720:3 960:4 1240:5 1520:6">
+            <n-grid-item v-for="client in filteredClients" :key="client.code">
               <n-alert
                   type="info"
                   :show-icon="false"
