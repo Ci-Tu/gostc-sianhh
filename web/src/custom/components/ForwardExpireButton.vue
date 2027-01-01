@@ -1,7 +1,7 @@
 <script setup>
 import {ref} from "vue";
 import ExpireEditor from "./ExpireEditor.vue";
-import {expireFromRow, isAdminUser, saveRowExpire} from "../forward_expire.js";
+import {dateOnly, expireFromRow, isAdminUser, saveRowExpire} from "../forward_expire.js";
 
 // [CUSTOM-WEBUI] 端口转发卡片上的「改到期」按钮 + 弹窗
 const props = defineProps({
@@ -22,7 +22,7 @@ const save = async () => {
   try {
     loading.value = true
     await saveRowExpire(props.row, expire.value)
-    $message.success('到期时间已更新', {closable: true, duration: 1500})
+    $message.success('日期已更新', {closable: true, duration: 1500})
     open.value = false
     emit('saved')
   } finally {
@@ -33,10 +33,10 @@ const save = async () => {
 
 <template>
   <template v-if="isAdminUser()">
-    <n-button size="tiny" :focusable="false" quaternary type="warning" @click.stop="show">改到期</n-button>
-    <n-modal v-model:show="open" preset="card" :title="`修改到期时间 · ${row.name}`" style="width: 560px; max-width: 95vw">
+    <n-button size="tiny" :focusable="false" quaternary type="warning" @click.stop="show">日期</n-button>
+    <n-modal v-model:show="open" preset="card" :title="`修改日期 · ${row.name}`" style="width: 560px; max-width: 95vw">
       <n-space vertical>
-        <n-text depth="3">当前：{{ row.config?.chargingType === 2 ? row.config.expAt : '永不到期' }}</n-text>
+        <n-text depth="3">当前：{{ row.config?.chargingType === 2 ? dateOnly(row.config.expAt) : '永不到期' }}</n-text>
         <ExpireEditor v-model="expire"/>
       </n-space>
       <template #footer>

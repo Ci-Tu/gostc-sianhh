@@ -21,7 +21,7 @@ defineExpose({
 
 <template>
   <template v-if="isAdminUser() && config?.code">
-    <n-h4 style="font-weight: bold">到期时间：</n-h4>
+    <n-h4 style="font-weight: bold">日期：</n-h4>
     <ExpireEditor v-model="expire"/>
   </template>
 </template>

@@ -53,9 +53,6 @@ const remainText = () => {
       </n-button-group>
       <n-text :type="model.never ? 'success' : 'info'">{{ remainText() }}</n-text>
     </n-space>
-    <n-text depth="3" style="font-size: 12px">
-      到期当天 23:59:59 后隧道停止工作；过期超过 30 天仍未续期，系统会自动删除这条隧道（官方逻辑）。
-      快捷按钮在当前所选日期上累加。
-    </n-text>
+    <n-text depth="3" style="font-size: 12px">过期超过 30 天未续期，系统会自动删除这条隧道</n-text>
   </n-space>
 </template>

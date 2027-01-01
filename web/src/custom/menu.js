@@ -94,6 +94,9 @@ let hiddenMenusState = []
 
 // 页面元素开关（非菜单），key 统一用 el: 前缀，和菜单名一起存在 hiddenMenus 里
 export const PAGE_ELEMENTS = [
+    {name: 'el:dashNotice', title: '仪表盘 · 通知公告（隐藏后流量趋势移到右上角）'},
+    {name: 'el:dashHostRank', title: '仪表盘 · 域名解析流量排行'},
+    {name: 'el:dashTunnelRank', title: '仪表盘 · 私有隧道流量排行'},
     {name: 'el:clientCmdTip', title: '客户端页 · 运行命令提示'},
     {name: 'el:clientVersionTip', title: '客户端页 · 最新版本提示'},
     {name: 'el:forwardDeleteTip', title: '端口转发页 · 删除不退积分提示'},

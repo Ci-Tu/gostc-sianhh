@@ -32,6 +32,7 @@ import {
 } from "../../api/normal/dashboard.js";
 import Online from "../../icon/online.vue";
 import DatePicker from "../../components/DatePicker.vue";
+import {isUiHidden} from "../../custom/menu.js"; // [CUSTOM-WEBUI]
 
 const vResize = resizeDirective
 
@@ -404,7 +405,7 @@ const userInfoResize = (arg) => {
   <div>
     <AppCard :show-border="false">
       <n-grid :cols="gridColsComputed" :x-gap="12" :y-gap="12">
-        <n-grid-item>
+        <n-grid-item style="order: -2"> <!-- [CUSTOM-WEBUI] 个人信息固定在最前 -->
           <n-el tag="div" :style="cardStyleComputed">
             <AppCard :show-border="false" v-resize="userInfoResize">
               <n-h4 style="font-weight: bold">个人信息</n-h4>
@@ -503,7 +504,7 @@ const userInfoResize = (arg) => {
             </AppCard>
           </n-el>
         </n-grid-item>
-        <n-grid-item>
+        <n-grid-item v-if="!isUiHidden('el:dashNotice')"> <!-- [CUSTOM-WEBUI] -->
           <n-el tag="div" :style="cardStyleComputed">
             <AppCard :show-border="false">
               <n-h4 style="font-weight: bold">通知公告</n-h4>
@@ -559,7 +560,7 @@ const userInfoResize = (arg) => {
           </n-el>
         </n-grid-item>
 
-        <n-grid-item>
+        <n-grid-item v-if="!isUiHidden('el:dashHostRank')"> <!-- [CUSTOM-WEBUI] -->
           <n-el tag="div" :style="cardStyleComputed">
             <n-card size="small" :content-style="{padding:'6px 16px !important'}">
               <template #header>
@@ -623,7 +624,7 @@ const userInfoResize = (arg) => {
           </n-el>
         </n-grid-item>
 
-        <n-grid-item>
+        <n-grid-item v-if="!isUiHidden('el:dashTunnelRank')"> <!-- [CUSTOM-WEBUI] -->
           <n-el tag="div" :style="cardStyleComputed">
             <n-card size="small" :content-style="{padding:'6px 16px !important'}">
               <template #header>
@@ -655,8 +656,8 @@ const userInfoResize = (arg) => {
           </n-el>
         </n-grid-item>
 
-        <n-grid-item :span="gridColsComputed">
-          <n-el tag="div" :style="cardStyleComputed">
+        <n-grid-item :span="isUiHidden('el:dashNotice') ? 1 : gridColsComputed" :style="isUiHidden('el:dashNotice') ? 'order: -1' : ''"> <!-- [CUSTOM-WEBUI] 通知公告隐藏时移到右上角 -->
+          <n-el tag="div" :style="[cardStyleComputed, isUiHidden('el:dashNotice') ? {height: '100%', boxSizing: 'border-box'} : {}]">
             <AppCard :show-border="false" style="min-height: 300px">
               <n-space justify="space-between">
                 <n-h4 style="font-weight: bold">最近{{ state.obsDataRange === 1 ? '7' : '30' }}天流量使用趋势</n-h4>

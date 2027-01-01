@@ -31,6 +31,7 @@ import {apiNormalGostClientList} from "../../../api/normal/gost_client.js";
 import ForwardExpireButton from "../../../custom/components/ForwardExpireButton.vue"; // [CUSTOM-WEBUI]
 import {CHARGING_TYPE_OPTIONS, useForwardNodeOptions} from "../../../custom/forward_filters.js"; // [CUSTOM-WEBUI]
 import {isUiHidden} from "../../../custom/menu.js"; // [CUSTOM-WEBUI]
+import {dateOnly} from "../../../custom/forward_expire.js"; // [CUSTOM-WEBUI]
 
 const state = ref({
   table: {
@@ -477,7 +478,7 @@ const operatorRenderLabel = (option) => {
               <span>访问地址：{{ row.node.address + ':' + row.port }}</span><br>
               <span>速率：{{ limiterText(row.config.limiter) }}</span><br>
               <span>套餐：{{ configText(row.config) }}</span><br>
-              <span>到期时间：{{ configExpText(row.config) }}</span><br>
+              <span>到期时间：{{ dateOnly(configExpText(row.config)) }}</span><br> <!-- [CUSTOM-WEBUI] 只显示到天 -->
               <span>流量( IN | OUT )：{{ flowFormat(row.inputBytes) + ' | ' + flowFormat(row.outputBytes) }}</span><br>
             </div>
             <n-space justify="end" style="width: 100%">

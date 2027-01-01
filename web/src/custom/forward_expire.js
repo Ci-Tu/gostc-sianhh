@@ -19,6 +19,12 @@ export const CHARGING_FREE = 3
 
 export const isAdminUser = () => appStore().userInfo?.admin === 1
 
+// 只显示到天：'2028-02-01 23:59:59' -> '2028-02-01'，其它文本（如「免续费」）原样返回
+export const dateOnly = (text) => {
+    const s = String(text ?? '')
+    return /^\d{4}-\d{2}-\d{2}\s/.test(s) ? s.slice(0, 10) : s
+}
+
 const endOfDay = (m) => moment(m).endOf('day').valueOf()
 
 export function defaultExpire(config) {
