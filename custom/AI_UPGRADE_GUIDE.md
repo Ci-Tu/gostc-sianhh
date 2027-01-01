@@ -14,8 +14,8 @@
 | 层级 | 隔离目录 / 新增文件（零冲突） | 已触碰的上游文件（带 `[CUSTOM-WEBUI]` 标记） |
 | --- | --- | --- |
 | 构建与容器编排 | `custom/docker-compose.dev.yml`<br>`custom/docker-compose.prod.yml`<br>`custom/Dockerfile`<br>`custom/vite.dev.config.mjs`<br>`custom/dev-entrypoint.sh`<br>`custom/ctl.sh` | **无**（零修改 `Dockerfile`、`docker-compose.yml`、`web/vite.config.js`） |
-| Go 后端扩展 | `server/custom/`（自定义接口、服务、中间件）<br>`server/router/zz_custom.go`（同包 `init()` 包装 `bootstrap.Route`） | **无**（零修改 `server/router/router.go`） |
-| Vue 前端扩展 | `web/src/custom/index.js`（统一扩展入口）<br>`web/src/custom/theme.js`（Naive UI 主题覆盖）<br>`web/src/custom/custom.css`（全局样式覆盖）<br>`web/src/custom/menu.js`（界面配置：注册路由 + 菜单显隐）<br>`web/src/custom/api.js`（自定义接口）<br>`web/src/custom/views/`（自定义页面） | `web/src/main.js`（custom 入口必须是**第一行 import**，并在 mount 前调用 `setupCustomWebUI`） |
+| Go 后端扩展 | `server/custom/`（自定义接口、服务、中间件）<br>`server/router/zz_custom.go`（同包 `init()` 包装 `bootstrap.Route`） | `server/service/normal/gost_client_forward/service.page.go`（新增 `nodeCode`/`chargingType` 筛选；`name` 同时匹配客户端名称）<br>`server/service/normal/gost_client/service.page.go`（新增 `name` 搜索） |
+| Vue 前端扩展 | `web/src/custom/index.js`（统一扩展入口）<br>`web/src/custom/theme.js`（Naive UI 主题覆盖）<br>`web/src/custom/custom.css`（全局样式覆盖）<br>`web/src/custom/menu.js`（界面配置：注册路由 + 菜单显隐）<br>`web/src/custom/api.js`（自定义接口）<br>`web/src/custom/views/`（自定义页面）<br>`web/src/custom/components/`（到期时间编辑器等）<br>`web/src/custom/forward_expire.js`、`forward_filters.js` | `web/src/main.js`（custom 入口必须是**第一行 import**，并在 mount 前调用 `setupCustomWebUI`）<br>`web/src/views/normal/gost_client_forward/create.vue`（内网IP 默认 127.0.0.1；插入 `ForwardCreateExpire`；新建后调用 `applyAfterCreate`）<br>`web/src/views/normal/gost_client_forward/index.vue`（名称/客户端搜索、节点与套餐筛选、「改到期」按钮、删除提示可隐藏）<br>`web/src/views/normal/gost_client/index.vue`（名称搜索框、两个提示框可隐藏） |
 
 > **后续迭代规范**：每当必须直接修改某个上游 `.vue` 或 `.go` 文件时，请在修改处添加 `[CUSTOM-WEBUI]` 注释，并将该文件路径与改动意图补充登记到上表。
 
@@ -23,6 +23,8 @@
 | 功能 | 实现 | 依赖的上游约定（升级时需核对） |
 | --- | --- | --- |
 | 系统配置 → 界面配置（菜单显隐开关） | 后端 `server/custom/ui_config.go`：`POST /api/v1/public/custom/ui/query`、`POST /api/v1/admin/custom/ui/save`（管理员），存 `SystemConfig` 表 `kind=CustomUiConfig, key=hiddenMenus`（JSON 数组，元素为路由 name）。前端 `web/src/custom/menu.js` + `views/system_config_ui/index.vue` | ① `router/routers/admin.js` 中存在 `Admin > AdminSystemConfig` 路由；② `utils/routerToMenu.js` 以 `meta.hidden === 1` 隐藏菜单；③ `Menu.vue`/`SideMenu.vue` 的菜单 computed 依赖 `appStore().siteConfig`；④ `router/index.js` 在模块加载时收集管理员路由名（所以 custom 必须最先 import） |
+| 界面配置 · 功能开关 / 页面元素 | 功能开关直接读写上游 `SystemConfigGost`（与「隧道配置」同一份数据，默认隐藏「隧道配置」菜单）；页面元素用 `el:` 前缀存在 `hiddenMenus`，页面内用 `isUiHidden()` 判断 | 上游 `admin/system/config/gost` 接口字段不变 |
+| 端口转发自定义到期 | 纯前端，复用上游管理员接口 `POST /api/v1/admin/gost/client/forward/config`。设了日期 → 改为循环计费（周期沿用套餐，无周期按 365 天）；永不到期 → 循环套餐改为免费 | ① config 接口参数不变；② `task/tunnel_clean.go` 会删除「循环计费且过期超 30 天」的隧道 |
 
 ## 3. 日常联调与生产打包命令
 - **启动单端口实时热调容器（默认端口 `8088`）**：
