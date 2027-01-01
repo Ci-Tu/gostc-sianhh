@@ -1,0 +1,47 @@
+# GOSTC 管理端 WebUI 非破坏性二开与 AI 跟手升级指南
+
+## 1. 分支与基线约定
+- **官方上游**：`upstream` = `SianHH/gostc-open`。生产镜像 `sianhh/gostc-admin:latest`（管理端）与 `sianhh/gostc:latest`（客户端/节点）均为 **`v2.0.11`**（Docker Hub 摘要与 `2.0.11` 标签一致）。
+- **上游状态**：官方仓库已于 2026-12-10 **归档**（作者转向闭源 EasyFrp），`v2.0.11` 之后只有一个 README 归档说明提交。除非作者恢复维护，否则不会再有官方升级。
+- **我方 Fork**：`origin` = `Ci-Tu/gostc-sianhh`。`main` 与 `upstream/main` 保持一致，**不做修改**。
+- **定制开发分支**：`custom/webui`（基于 tag `v2.0.11`），所有前后端定制都在这个分支提交并推送到 `origin`。
+- **参考远端**：`ponchunhui` = `PonChunhui/gostc-open`（第三方二开版，与官方**没有共同 Git 历史**），只作为移植 UI 改动时的参考，不要对它做 merge/rebase。
+- **严禁提交二进制 `server/web/dist.zip`**：上游仓库跟踪了 `server/web/dist.zip`，本分支开发期走 Vite 实时服务，生产镜像通过 `custom/Dockerfile` 在构建层内生成并覆盖 `dist.zip`，**工作区中的 `server/web/dist.zip` 永远保持与上游一致**，彻底杜绝 rebase 二进制冲突。
+
+## 2. 隔离架构与挂载锚点清单
+所有定制代码优先放入独立目录，对上游原有文件的侵入控制在极少锚点并统一标记 `[CUSTOM-WEBUI]`（可用 `git grep "CUSTOM-WEBUI"` 一键检索全部触点）：
+
+| 层级 | 隔离目录 / 新增文件（零冲突） | 已触碰的上游文件（带 `[CUSTOM-WEBUI]` 标记） |
+| --- | --- | --- |
+| 构建与容器编排 | `custom/docker-compose.dev.yml`<br>`custom/docker-compose.prod.yml`<br>`custom/Dockerfile`<br>`custom/vite.dev.config.mjs`<br>`custom/dev-entrypoint.sh`<br>`custom/ctl.sh` | **无**（零修改 `Dockerfile`、`docker-compose.yml`、`web/vite.config.js`） |
+| Go 后端扩展 | `server/custom/`（自定义接口、服务、中间件）<br>`server/router/zz_custom.go`（同包 `init()` 包装 `bootstrap.Route`） | **无**（零修改 `server/router/router.go`） |
+| Vue 前端扩展 | `web/src/custom/index.js`（统一扩展入口）<br>`web/src/custom/theme.js`（Naive UI 主题覆盖）<br>`web/src/custom/custom.css`（全局样式覆盖）<br>`web/src/custom/views/`（按需新增或通过 `router.addRoute` 同名替换视图） | `web/src/main.js`（仅 2 行注入 `setupCustomWebUI`） |
+
+> **后续迭代规范**：每当必须直接修改某个上游 `.vue` 或 `.go` 文件时，请在修改处添加 `[CUSTOM-WEBUI]` 注释，并将该文件路径与改动意图补充登记到上表。
+
+## 3. 日常联调与生产打包命令
+- **启动单端口实时热调容器（默认端口 `8088`）**：
+  ```bash
+  ./custom/ctl.sh up
+  ```
+  - 前端修改 `web/src/**`：浏览器自动 HMR 热更新（无需任何命令）。
+  - 后端修改 `server/**`：执行 `./custom/ctl.sh reload-backend`，容器内守护协程 1 秒内平滑替换 `/app/server`。
+- **构建生产单二进制 Docker 镜像（`gostc-admin:custom`）**：
+  ```bash
+  ./custom/ctl.sh build-prod
+  ```
+
+## 4. 官方升级时 AI 跟手操作 SOP
+当官方发布新版本（例如 `upstream/main` 更新或发布新 Tag `v2.x.y`）时，AI 只需按以下 4 步执行：
+1. 拉取上游最新代码与标签：
+   ```bash
+   git fetch upstream --tags
+   git checkout main && git merge --ff-only upstream/main
+   ```
+2. 切回 `custom/webui` 并变基到目标 Tag（例如 `v2.0.12`）：
+   ```bash
+   git checkout custom/webui
+   git rebase --onto v2.0.12 v2.0.11 custom/webui
+   ```
+3. 若出现少量冲突，运行 `git grep "CUSTOM-WEBUI"` 对照本文第 2 节触点表合并锚点；确认 `git diff <目标Tag> -- server/web/dist.zip` 为空。
+4. 执行 `./custom/ctl.sh reload-backend`（联调态）或 `./custom/ctl.sh build-prod`（生产镜像）回归验证页面与接口，最后 `git push origin custom/webui --force-with-lease`。

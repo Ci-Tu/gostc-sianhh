@@ -1,0 +1,13 @@
+# GOSTC 管理端定制生产镜像编排模板（单二进制嵌入 WebUI，与官方 gostc-admin:latest 运行结构完全一致）
+services:
+  gostc-admin:
+    build:
+      context: ..
+      dockerfile: custom/Dockerfile
+    image: gostc-admin:custom
+    container_name: gostc-admin-prod
+    restart: unless-stopped
+    ports:
+      - "${PROD_PORT:-8088}:8080"
+    volumes:
+      - ../data:/app/data
